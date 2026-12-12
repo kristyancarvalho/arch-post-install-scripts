@@ -60,6 +60,5 @@ polkit
 udisks2
 hyprpolkitagent
 
-missioncenter
 
 nwg-look
