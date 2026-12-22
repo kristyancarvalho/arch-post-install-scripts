@@ -105,7 +105,10 @@ replace_root_file() {
         return 0
     fi
     if sudo test -e "$target"; then
-        backup="$target.hyprism-backup"
+        backup="$target.atomsk-backup"
+        if sudo test -e "$target.hyprism-backup"; then
+            backup="$target.hyprism-backup"
+        fi
         if ! sudo test -e "$backup"; then
             sudo cp -a -- "$target" "$backup"
         fi
@@ -214,7 +217,10 @@ install_snaplimine() {
         return 0
     fi
     if [[ -e "$target" || -L "$target" ]]; then
-        backup="$target.hyprism-backup"
+        backup="$target.atomsk-backup"
+        if [[ -e "$target.hyprism-backup" || -L "$target.hyprism-backup" ]]; then
+            backup="$target.hyprism-backup"
+        fi
         if [[ ! -e "$backup" && ! -L "$backup" ]]; then
             cp -a -- "$target" "$backup"
         fi
