@@ -13,7 +13,8 @@ import time
 import xml.etree.ElementTree as element_tree
 
 
-GENERATED_TITLE = "/Snapshots (Hyprism generated)"
+GENERATED_TITLE = "/Snapshots (Atomsk generated)"
+LEGACY_TITLES = ("/Snapshots (Hyprism generated)",)
 CONFIG_PATH = pathlib.Path("/etc/arch-snapper-limine.conf")
 
 
@@ -91,7 +92,7 @@ def without_generated(lines):
     output = []
     index = 0
     while index < len(lines):
-        if lines[index].strip() != GENERATED_TITLE:
+        if lines[index].strip() not in (GENERATED_TITLE, *LEGACY_TITLES):
             output.append(lines[index])
             index += 1
             continue
@@ -167,8 +168,9 @@ def publish(path, content):
     previous = path.read_text(encoding="utf-8")
     if previous == content:
         return False
-    backup = path.with_name(path.name + ".hyprism-backup")
-    if not backup.exists():
+    backup = path.with_name(path.name + ".atomsk-backup")
+    legacy = path.with_name(path.name + ".hyprism-backup")
+    if not backup.exists() and not legacy.exists():
         shutil.copy2(path, backup)
     descriptor, temporary_name = tempfile.mkstemp(prefix=".limine.conf.", dir=path.parent)
     try:
