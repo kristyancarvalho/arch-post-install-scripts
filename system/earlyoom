@@ -1,0 +1,1 @@
+EARLYOOM_ARGS="-r 0 -m 4 -s 10 --prefer '^(chrome|QtWebEngineProc|Web Content|Isolated Web Co)$' --avoid '^(Hyprland|qs|sddm|sddm-helper|Xorg|Xwayland|systemd|systemd-logind|dbus-broker|pipewire|wireplumber|tmux: server|cryptsetup)$'"
