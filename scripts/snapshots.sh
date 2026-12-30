@@ -12,14 +12,8 @@ if (( $# != 1 )); then
     exit 1
 fi
 
-require_command() {
-    local command_name="$1"
-    local message="$2"
-    if ! command -v "$command_name" >/dev/null 2>&1; then
-        printf '%s\n' "$message" >&2
-        exit 1
-    fi
-}
+# shellcheck source=scripts/lib.sh
+source "$(dirname -- "${BASH_SOURCE[0]}")/lib.sh"
 
 find_root_config() {
     local config configs subvolume
@@ -98,26 +92,6 @@ configure_snapper() {
         "EMPTY_PRE_POST_MIN_AGE=3600"
 }
 
-replace_root_file() {
-    local target="$1" temp_file="$2" mode="$3" backup
-    if sudo test -e "$target" && sudo cmp -s -- "$target" "$temp_file"; then
-        sudo rm -f -- "$temp_file"
-        return 0
-    fi
-    if sudo test -e "$target"; then
-        backup="$target.atomsk-backup"
-        if sudo test -e "$target.hyprism-backup"; then
-            backup="$target.hyprism-backup"
-        fi
-        if ! sudo test -e "$backup"; then
-            sudo cp -a -- "$target" "$backup"
-        fi
-    fi
-    sudo chown root:root "$temp_file"
-    sudo chmod "$mode" "$temp_file"
-    sudo mv -f -- "$temp_file" "$target"
-}
-
 configure_snap_pac() {
     local config="$1" target=/etc/snap-pac.ini temp_file
     if ! sudo test -f "$target"; then
@@ -178,13 +152,6 @@ find_limine_config() {
     return 1
 }
 
-install_root_file() {
-    local source="$1" target="$2" mode="$3" temp_file
-    temp_file="$(sudo mktemp "$(dirname "$target")/.arch-post-install.XXXXXX")"
-    sudo install -m "$mode" "$source" "$temp_file"
-    replace_root_file "$target" "$temp_file" "$mode"
-}
-
 install_settings() {
     local snapper_config="$1" limine_config="$2" temp_file
     temp_file="$(sudo mktemp /etc/.arch-snapper-limine.XXXXXX)"
@@ -199,15 +166,6 @@ install_sudoers() {
     sudo chmod 0440 "$temp_file"
     sudo visudo -cf "$temp_file" >/dev/null
     replace_root_file "$target" "$temp_file" 0440
-}
-
-enable_unit() {
-    local unit="$1"
-    if ! systemctl cat "$unit" >/dev/null 2>&1; then
-        printf '%s\n' "Required systemd unit $unit is not installed." >&2
-        return 1
-    fi
-    sudo systemctl enable --now "$unit"
 }
 
 install_snaplimine() {
