@@ -1,6 +1,6 @@
 <div align="center">
   <h1>Arch Linux Post-Install</h1>
-  <p>A small, idempotent bootstrap for packages, Zsh, and automatic Btrfs snapshots.</p>
+  <p>A small, idempotent bootstrap for packages, Zsh, memory and power tuning, and automatic Btrfs snapshots.</p>
 
   ![Arch Linux](https://img.shields.io/badge/Arch-1793D1?logo=archlinux&logoColor=fff)
   ![Bash](https://img.shields.io/badge/Bash-4EAA25?logo=gnubash&logoColor=fff)
@@ -33,6 +33,24 @@ Optionally edit the package lists, then run `./install.sh`. It is safe to run ag
 
 - `packages/pacman.txt` contains official repository packages, one per line.
 - `packages/aur.txt` contains packages installed through Paru, one per line.
+
+## Memory and swap
+
+- zram compressed with zstd, as large as the RAM, used first.
+- An 8 GiB swapfile in a `/swap` subvolume as a fallback, unless `/etc/fstab` already has disk swap or less than 18 GiB are free. The subvolume stays out of the root snapshots, and the swapfile does not provide hibernation.
+- `vm.swappiness=180`, `page-cluster=0` and watermark settings suited to zram, with zswap off.
+- earlyoom, which prefers to end browser processes and leaves the compositor, shell and audio services alone.
+
+The new zram size applies after a reboot.
+
+## Power saving
+
+The installer detects the hardware and applies only what it needs:
+
+- NVIDIA runtime power management, with a udev rule that lets the `wheel` group switch it.
+- On Intel and NVIDIA laptops with no display on the NVIDIA card, `~/.config/uwsm/env-hyprland` keeps Hyprland on the Intel GPU. Remove that line before plugging a monitor into an NVIDIA output.
+- `power-profiles-daemon`, the Intel split lock setting, and a udev rule that makes the RAPL energy counters readable by every user. Those counters are a known side channel; delete `99-powercap.rules` if that matters to you.
+- Atomsk Shell power saver commands, merged into `~/.config/atomsk/user.json` when it exists. The NVIDIA card may suspend only while power saver is on.
 
 ## Snapshots
 

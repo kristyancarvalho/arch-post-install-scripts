@@ -62,3 +62,8 @@ hyprpolkitagent
 
 
 nwg-look
+
+zram-generator
+earlyoom
+power-profiles-daemon
+jq
