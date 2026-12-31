@@ -1,5 +1,4 @@
 def merged($extra): reduce $extra[] as $command (.; if index($command) then . else . + [$command] end);
-# Drop the commands saved under the earlier Hyprism name before adding the current ones.
 def current: map(select(contains("/hyprism/theme/") | not));
 
 (if $nvidia == "" then [] else ["echo auto > \($nvidia)/power/control"] end) as $gpu_on

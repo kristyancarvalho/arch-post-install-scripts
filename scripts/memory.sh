@@ -52,7 +52,6 @@ configure_swapfile() {
             printf '%s\n' "Less than $(( swap_gib + reserved_gib )) GiB free on /; skipping the swapfile."
             return 0
         fi
-        # A nested subvolume stays out of the root snapshots, which cannot contain an active swapfile.
         if ! sudo test -e "$swap_dir"; then
             sudo btrfs subvolume create "$swap_dir"
         elif ! sudo btrfs subvolume show "$swap_dir" >/dev/null 2>&1; then
