@@ -31,7 +31,6 @@ find_gpu() {
     return 1
 }
 
-# True when any connector of a card with this vendor has a display attached.
 drives_display() {
     local vendor="$1" card connector
     for card in "$sysfs"/class/drm/card*; do
@@ -43,7 +42,6 @@ drives_display() {
     return 1
 }
 
-# Keep Hyprland on the Intel GPU so that an idle NVIDIA card can suspend.
 pin_compositor_to_intel() {
     local target="$config_home/uwsm/env-hyprland"
     if drives_display 0x10de; then
@@ -72,7 +70,6 @@ configure_power_saver() {
         return 0
     fi
     [[ -e "$target.atomsk-backup" ]] || cp -L -- "$target" "$target.atomsk-backup"
-    # Written in place because user.json is usually a symlink into the Atomsk installation.
     printf '%s\n' "$merged" > "$target"
 }
 
